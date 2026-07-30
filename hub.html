@@ -682,15 +682,21 @@ a{color:var(--ember);text-decoration:none}
     <!-- CALENDAR -->
     <div class="view" id="view-calendar">
       <div class="cal-wrap">
+        <!-- LIVE double-booking alarm — filled from GET /calendar (gated kernel detects cross-channel clashes) -->
+        <div id="cal-conflicts" role="alert" hidden style="margin:0 0 14px;padding:12px 16px;border:1px solid #b3423b;border-radius:10px;background:#2a1512;color:#ffb4ad;font-size:14px;display:flex;gap:10px;align-items:center">
+          <span style="font-size:18px">⚠</span><span id="cal-conflicts-text">Double booking detected</span>
+        </div>
         <div class="cal-header">
           <div>
             <div class="cal-title">Channel-synced calendar</div>
             <div class="dash-sub">Two-way iCal sync · Airbnb · Booking.com · Pitchup · Direct · updated every 60s</div>
           </div>
           <div class="cal-controls">
-            <button class="btn secondary" onclick="prevMonth()">◀</button>
+            <!-- wishwood-sididy kill-switch: HALT holds every autopilot auto-reply for review -->
+            <button class="btn secondary" id="sididy-toggle" onclick="toggleSididy()" aria-pressed="false" title="Arm or halt the autopilot agent" style="min-width:104px">agent: —</button>
+            <button class="btn secondary" onclick="prevMonth()" aria-label="Previous month">◀</button>
             <span id="cal-month-label" style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--linen);min-width:180px;text-align:center"></span>
-            <button class="btn secondary" onclick="nextMonth()">▶</button>
+            <button class="btn secondary" onclick="nextMonth()" aria-label="Next month">▶</button>
           </div>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
@@ -905,7 +911,7 @@ a{color:var(--ember);text-decoration:none}
         <div class="dash-title">Guest journey automation</div>
         <div class="dash-sub">Every booking triggers the right message at the right time · all editable, all opt-out-able</div>
 
-        <div class="card" style="margin-top:16px;border-left:4px solid var(--brass)">
+        <div class="card" style="margin-top:16px;border-left:4px solid var(--brass,#c9a84c)">
           <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--linen)">Turnarounds &amp; staff tasks</div><span style="font-size:11px;color:var(--muted)">auto-made from every booking · everyone on the app sees these</span></div>
           <div style="font-size:12px;color:var(--muted);margin:4px 0 8px">A booking lands → the OS reads the dates &amp; stay length and creates the jobs: 🪣 workaway upkeep (bins · compost toilets · oil lamps · water + shower top-up), 🔑 welcome on arrival, 🧹 clean on checkout. Nobody has to remember or coordinate.</div>
           <div id="tasks"></div>
@@ -1112,7 +1118,7 @@ a{color:var(--ember);text-decoration:none}
           <button class="btn" onclick="wwAddEntry()">+ Add to books</button>
         </div>
 
-        <div class="section-title" style="margin-top:26px;display:flex;justify-content:space-between;align-items:baseline"><span><span class="glyph">▦</span> Full books · <b>FallAccount</b>, embedded</span> <a href="https://sjgant80-hub.github.io/fallaccount/" target="_blank" rel="noopener" style="font-size:11px;color:var(--brass)">open full-screen ↗</a></div>
+        <div class="section-title" style="margin-top:26px;display:flex;justify-content:space-between;align-items:baseline"><span><span class="glyph">▦</span> Full books · <b>FallAccount</b>, embedded</span> <a href="https://sjgant80-hub.github.io/fallaccount/" target="_blank" rel="noopener" style="font-size:11px;color:var(--brass,#c9a84c)">open full-screen ↗</a></div>
         <div style="font-size:12px;color:var(--muted);margin:4px 0 10px">Your real accounting — double-entry, VAT-ready, data stays in your browser. Bookings from Guest Desk auto-post here.</div>
         <iframe src="https://sjgant80-hub.github.io/fallaccount/" title="FallAccount — full books" style="width:100%;height:68vh;border:1px solid var(--border);border-radius:8px;background:#fff"></iframe>
       </div>
@@ -1172,7 +1178,7 @@ a{color:var(--ember);text-decoration:none}
         <div class="dash-title">Brain · Lia + MACCubeFACE(127)</div>
         <div class="dash-sub">Lia is the conversational face · MACCubeFACE is the 127-agent brain organised by 8 specialist groups · you prompt, they execute, you approve</div>
 
-        <div class="card" style="margin-top:18px;border-left:4px solid var(--brass)">
+        <div class="card" style="margin-top:18px;border-left:4px solid var(--brass,#c9a84c)">
           <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px">
             <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--linen)">◊ Property Brain <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.12em">· single source of truth</span></div>
             <button class="btn ghost" style="font-size:11px" onclick="wwBrainHarvest()">✦ AI tidy &amp; gap-check</button>
@@ -1213,7 +1219,7 @@ a{color:var(--ember);text-decoration:none}
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
           <div class="card" style="padding:14px"><div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--linen)">✉ Inbox · 16 agents</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Triage · sentiment · draft · routing</div><div style="font-size:11px;color:var(--leaf);margin-top:6px">▸ 142 handled this week</div></div>
-          <div class="card" style="padding:14px"><div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--linen)">▦ Calendar · 16 agents</div><div style="font-size:12px;color:var(--muted);margin-top:4px">iCal sync · double-booking guard · holds</div><div style="font-size:11px;color:var(--leaf);margin-top:6px">▸ 0 conflicts in 90d</div></div>
+          <div class="card" style="padding:14px"><div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--linen)">▦ Calendar · 16 agents</div><div style="font-size:12px;color:var(--muted);margin-top:4px">iCal sync · double-booking guard · holds</div><div id="cal-conflict-count" style="font-size:11px;color:var(--leaf);margin-top:6px">▸ 0 conflicts in 90d</div></div>
           <div class="card" style="padding:14px"><div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--linen)">£ Accounts · 16 agents</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Revenue log · expenses · VAT · P&amp;L</div><div style="font-size:11px;color:var(--leaf);margin-top:6px">▸ 100% auto-logged</div></div>
           <div class="card" style="padding:14px"><div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--linen)">✓ Compliance · 16 agents</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Cert tracking · renewal alerts · GDPR</div><div style="font-size:11px;color:var(--leaf);margin-top:6px">▸ 2 renewals queued</div></div>
           <div class="card" style="padding:14px"><div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--linen)">☉ Staff · 16 agents</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Schedules · payroll · gigs · invoices</div><div style="font-size:11px;color:var(--leaf);margin-top:6px">▸ Sue + Pete tracked</div></div>
@@ -1271,7 +1277,7 @@ a{color:var(--ember);text-decoration:none}
           <thead><tr><th>Channel</th><th>iCal URL / API key</th><th>Status</th><th>Action</th></tr></thead>
           <tbody>
             <tr><td>Airbnb iCal (import)</td><td><code style="font-size:11px;color:var(--muted)">demo · airbnb.com/calendar/ical/…</code></td><td><span class="dot"></span> Synced 47s ago</td><td><button class="btn ghost">Edit</button></td></tr>
-            <tr><td>Airbnb iCal (export)</td><td><code style="font-size:11px;color:var(--muted)">wishwood-worker.workers.dev/ical/…</code></td><td><span class="dot"></span> Live</td><td><button class="btn ghost">Copy</button></td></tr>
+            <tr><td>Airbnb iCal (export)</td><td><code style="font-size:11px;color:var(--muted)">https://wishwood-engine.sjgant80.workers.dev/ical/…</code></td><td><span class="dot"></span> Live</td><td><button class="btn ghost">Copy</button></td></tr>
             <tr><td>Booking.com Channel Manager</td><td><i style="color:var(--muted)">not configured</i></td><td><span class="dot bad"></span> Off</td><td><button class="btn secondary">Connect</button></td></tr>
             <tr><td>FB Page webhook</td><td><code style="font-size:11px;color:var(--muted)">graph.facebook.com/v18.0/wishwood.org/messages</code></td><td><span class="dot"></span> Subscribed</td><td><button class="btn ghost">Edit</button></td></tr>
             <tr><td>IG webhook</td><td><code style="font-size:11px;color:var(--muted)">graph.facebook.com/v18.0/wishwoodglamping</code></td><td><span class="dot"></span> Subscribed</td><td><button class="btn ghost">Edit</button></td></tr>
@@ -1371,7 +1377,7 @@ const CHANNELS = [
 let activeView = "dashboard";
 let activeChannel = "all";
 let activeMsgId = null;
-let currentMonth = new Date(2026,5,1); // June 2026
+let currentMonth = (function(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),1);})(); // opens on the current month
 
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -1547,7 +1553,51 @@ async function loadLiveBookings(){
     if(activeView==="dashboard") renderTasks("#hub-tasks");
     if(activeView==="journey") renderTasks();
     if(activeView==="calendar") renderCalendar();
+    loadCalendarStatus();
   }catch(e){ /* worker not up — jobs/calendar stay empty */ }
+}
+
+/* LIVE cross-channel double-booking alarm + wishwood-sididy kill-switch (gated backend) */
+async function loadCalendarStatus(){
+  if(!window.WW_AUTH) return;
+  try{
+    const r=await WW_AUTH.fetch('/calendar');
+    if(r&&r.ok){
+      const d=await r.json(); const conflicts=(d&&d.conflicts)||[];
+      const box=document.getElementById('cal-conflicts');
+      if(box){
+        if(conflicts.length){
+          box.hidden=false;
+          document.getElementById('cal-conflicts-text').textContent=
+            conflicts.length+' double booking'+(conflicts.length>1?'s':'')+' — '+
+            conflicts.map(c=>c.cabin+': '+((c.a&&c.a.guest)||'?')+' vs '+((c.b&&c.b.guest)||'?')).join(' · ');
+        } else { box.hidden=true; }
+      }
+      const card=document.getElementById('cal-conflict-count');
+      if(card) card.textContent='▸ '+conflicts.length+' conflict'+(conflicts.length===1?'':'s')+' in 90d';
+    }
+  }catch(e){}
+  try{
+    const s=await WW_AUTH.fetch('/sididy');
+    if(s&&s.ok){ const j=await s.json(); paintSididy(j&&j.killswitch&&j.killswitch.state); }
+  }catch(e){}
+}
+function paintSididy(state){
+  const btn=document.getElementById('sididy-toggle'); if(!btn) return;
+  const armed=state==='ARMED';
+  btn.textContent='agent: '+(armed?'armed':(state==='HALTED'?'halted':'off'));
+  btn.setAttribute('aria-pressed', armed?'true':'false');
+  btn.style.color=armed?'var(--leaf)':'#ffb4ad';
+}
+async function toggleSididy(){
+  if(!window.WW_AUTH) return;
+  const btn=document.getElementById('sididy-toggle');
+  const armed=btn&&btn.getAttribute('aria-pressed')==='true';
+  try{
+    const r=await WW_AUTH.fetch(armed?'/sididy/halt':'/sididy/arm',{method:'POST'});
+    if(r&&r.ok){ const j=await r.json(); paintSididy(j&&j.killswitch&&j.killswitch.state);
+      if(typeof toast==='function') toast(armed?'Agent halted — auto-replies held for review':'Agent armed'); }
+  }catch(e){}
 }
 
 /* PROBLEMS · report a fault, everyone sees it */
@@ -1652,7 +1702,7 @@ async function wwSocialPost(){
     const r=await WW_AUTH.fetch('/social/publish',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});
     const d=await r.json();
     if(d.published) set("var(--leaf)","Posted to Facebook ✓");
-    else if(d.queued) set("var(--brass)","Saved ✓ — auto-posts the moment you connect Facebook (Setup)");
+    else if(d.queued) set("var(--brass,#c9a84c)","Saved ✓ — auto-posts the moment you connect Facebook (Setup)");
     else set("var(--ember)", d.error||"Couldn't post");
     if(typeof toast==="function") toast(d.published?"Posted":"Saved to post");
   }catch(e){ set("var(--ember)","Couldn't post — "+(e.message||e)); }
@@ -1814,12 +1864,14 @@ async function wwClinicRender(){
 /* Channel filter */
 function bindChips(){
   $$("#channel-chips .chip").forEach(c=>{
+    c.tabIndex=0; c.setAttribute("role","button");
     c.onclick=()=>{
       $$("#channel-chips .chip").forEach(x=>x.classList.remove("active"));
       c.classList.add("active");
       activeChannel=c.dataset.channel;
       renderMsgList();
     };
+    c.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); c.click(); } });
   });
 }
 
@@ -1859,7 +1911,7 @@ function activateView(view, record){
 function goBack(){ if(navHistory.length) activateView(navHistory.pop(), false); }
 function toggleMenu(){ const a=$(".app"); if(a) a.classList.toggle("nav-open"); }
 function closeMenu(){ const a=$(".app"); if(a) a.classList.remove("nav-open"); }
-$$(".nav-item").forEach(el=>{ el.onclick=()=>activateView(el.dataset.view, true); });
+$$(".nav-item").forEach(el=>{ el.tabIndex=0; el.setAttribute("role","button"); el.onclick=()=>activateView(el.dataset.view, true); el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } }); });
 /* Any button that isn't wired yet (Social publish, HMRC export, book engineer, autopilot prompts…) gives
    honest feedback instead of silently doing nothing — it turns on when you connect the channel/tool. */
 $$("button").forEach(b=>{
@@ -1914,12 +1966,14 @@ function renderCalendar(){
       const cls=isToday?"today":(dow===0||dow===6?"weekend":"");
       html+=`<div class="cal-cell ${cls}"></div>`;
     }
-    // overlay bookings
+    // overlay bookings — clip each stay to the visible month so a booking that
+    // CROSSES a month boundary still shows (previously it vanished → double-booking risk)
     BOOKINGS.filter(b=>b.cabin===cab.id).forEach(b=>{
       const ci=new Date(b.checkin),co=new Date(b.checkout);
-      if(ci.getFullYear()!==year||ci.getMonth()!==month)return;
-      const startDay=ci.getDate();
-      const endDay=Math.min(co.getDate(),daysInMonth);
+      const first=new Date(year,month,1), nextFirst=new Date(year,month+1,1);
+      if(!(co>first)||!(ci<nextFirst))return;                 // no overlap with this month
+      const startDay=ci<first?1:ci.getDate();                 // clip start to the 1st
+      const endDay=co>=nextFirst?daysInMonth+1:co.getDate();  // extend to month edge (checkout day exclusive)
       const span=endDay-startDay;
       if(span<=0)return;
       const left=((startDay-1)/daysInMonth*100).toFixed(2);

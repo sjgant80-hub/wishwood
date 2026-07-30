@@ -179,7 +179,7 @@ function bookingToIcalEvent(b) {
   const fmt = d => d.replace(/-/g, '');
   return [
     'BEGIN:VEVENT',
-    `UID:${b.id}@wishwood.workers.dev`,
+    `UID:${b.id}@wishwood-engine.sjgant80.workers.dev`,
     `DTSTAMP:${fmt(b.created || b.checkin)}T000000Z`,
     `DTSTART;VALUE=DATE:${fmt(b.checkin)}`,
     `DTEND;VALUE=DATE:${fmt(b.checkout)}`,

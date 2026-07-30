@@ -221,7 +221,7 @@ footer{
 .footer-col h4{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--linen);margin-bottom:10px}
 .footer-col a{display:block;color:var(--muted);font-size:13px;padding:3px 0}
 .footer-col a:hover{color:var(--ember)}
-.footer-bottom{max-width:1100px;margin:30px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;color:var(--dim);text-transform:uppercase}
+.footer-bottom{max-width:1100px;margin:30px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase}
 @media (max-width:780px){.footer-grid{grid-template-columns:1fr 1fr}h1{font-size:42px}.section-h2{font-size:30px}}
 
 /* Demo banner */
@@ -494,7 +494,7 @@ function renderBookingForm(){
     <p class="modal-sub">${c.type} · sleeps ${c.sleeps} · ${c.beds}</p>
 
     <div class="field-row">
-      <div class="field"><label>Check-in</label><input type="date" id="ci" value="2026-07-15"></div>
+      <div class="field"><label>Check-in</label><input type="date" id="ci" value="2026-07-15" onchange="updateNights()"></div>
       <div class="field"><label>Check-out</label><input type="date" id="co" value="2026-07-${15+bookingNights}" onchange="updateNights()"></div>
     </div>
     <div class="field-row">

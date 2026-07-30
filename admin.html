@@ -21,7 +21,7 @@
     localStorage.setItem('wishwood.session', JSON.stringify(s));
   }
   localStorage.removeItem('wishwood.handoff_mode');
-  var WORKER = 'https://wishwood-engine.workers.dev';
+  var WORKER = 'https://wishwood-engine.sjgant80.workers.dev';
   window.WW_AUTH = {
     token: s.token, sub: s.sub, exp: s.exp, workerUrl: WORKER,
     fetch: function(path, opts){
@@ -423,10 +423,10 @@ h1 em{color:var(--ember);font-style:italic}
         <li>Paste this URL (one per cabin · auto-generated):</li>
       </ol>
       <table class="kv-table">
-        <tr><td>The Yurt export</td><td><code>wishwood-engine.workers.dev/ical/yurt</code></td></tr>
-        <tr><td>Fern Lodge export</td><td><code>wishwood-engine.workers.dev/ical/fern</code></td></tr>
-        <tr><td>Thistle Caravan export</td><td><code>wishwood-engine.workers.dev/ical/caravan</code></td></tr>
-        <tr><td>The Hobbit export</td><td><code>wishwood-engine.workers.dev/ical/hobbit</code></td></tr>
+        <tr><td>The Yurt export</td><td><code>https://wishwood-engine.sjgant80.workers.dev/ical/yurt</code></td></tr>
+        <tr><td>Fern Lodge export</td><td><code>https://wishwood-engine.sjgant80.workers.dev/ical/fern</code></td></tr>
+        <tr><td>Thistle Caravan export</td><td><code>https://wishwood-engine.sjgant80.workers.dev/ical/caravan</code></td></tr>
+        <tr><td>The Hobbit export</td><td><code>https://wishwood-engine.sjgant80.workers.dev/ical/hobbit</code></td></tr>
       </table>
 
       <div class="callout tip"><div class="lbl">◊ sync runs every 60s</div>Both ways · zero risk of double-booking once both directions are wired.</div>
@@ -465,10 +465,10 @@ h1 em{color:var(--ember);font-style:italic}
       <div class="section-h"><span class="num">3</span> Import hub calendar back to Booking.com</div>
       <p style="font-size:14px;color:var(--text);line-height:1.65;margin-bottom:8px">Same "Sync calendars" panel · Import calendar · paste:</p>
       <table class="kv-table">
-        <tr><td>The Yurt</td><td><code>wishwood-engine.workers.dev/ical/yurt</code></td></tr>
-        <tr><td>Fern Lodge</td><td><code>wishwood-engine.workers.dev/ical/fern</code></td></tr>
-        <tr><td>Thistle Caravan</td><td><code>wishwood-engine.workers.dev/ical/caravan</code></td></tr>
-        <tr><td>The Hobbit</td><td><code>wishwood-engine.workers.dev/ical/hobbit</code></td></tr>
+        <tr><td>The Yurt</td><td><code>https://wishwood-engine.sjgant80.workers.dev/ical/yurt</code></td></tr>
+        <tr><td>Fern Lodge</td><td><code>https://wishwood-engine.sjgant80.workers.dev/ical/fern</code></td></tr>
+        <tr><td>Thistle Caravan</td><td><code>https://wishwood-engine.sjgant80.workers.dev/ical/caravan</code></td></tr>
+        <tr><td>The Hobbit</td><td><code>https://wishwood-engine.sjgant80.workers.dev/ical/hobbit</code></td></tr>
       </table>
 
       <div class="btn-row">
@@ -511,7 +511,7 @@ h1 em{color:var(--ember);font-style:italic}
         <li>Go to <a href="https://developers.facebook.com/apps/" target="_blank">developers.facebook.com/apps</a> · create app · type: <strong>Business</strong></li>
         <li>Add "Messenger" product · then "Webhooks"</li>
         <li>Subscribe Page to your app (FB walks you through it)</li>
-        <li>Webhook callback URL: <code>wishwood-engine.workers.dev/webhook/facebook</code></li>
+        <li>Webhook callback URL: <code>https://wishwood-engine.sjgant80.workers.dev/webhook/facebook</code></li>
         <li>Verify token: paste from below</li>
       </ol>
 
@@ -573,7 +573,7 @@ h1 em{color:var(--ember);font-style:italic}
         <div class="field"><label>WhatsApp Business Account ID</label><input type="text" placeholder="123456..." id="wa-id"></div>
         <div class="field"><label>Permanent Access Token <span class="req">*</span></label><input type="password" placeholder="EAAxxxx..." id="wa-token"></div>
       </div>
-      <div class="field"><label>Webhook callback URL (paste this into Meta app)</label><input type="text" value="https://wishwood-engine.workers.dev/webhook/whatsapp" readonly></div>
+      <div class="field"><label>Webhook callback URL (paste this into Meta app)</label><input type="text" value="https://wishwood-engine.sjgant80.workers.dev/webhook/whatsapp" readonly></div>
 
       <div class="btn-row">
         <button class="btn primary" onclick="markLive('whatsapp')">✓ Mark connected</button>
@@ -609,7 +609,7 @@ h1 em{color:var(--ember);font-style:italic}
       </div>
 
       <div class="section-h"><span class="num">3</span> Webhook</div>
-      <div class="field"><label>Webhook endpoint (paste into Stripe Dashboard → Developers → Webhooks)</label><input type="text" value="https://wishwood-engine.workers.dev/webhook/stripe" readonly></div>
+      <div class="field"><label>Webhook endpoint (paste into Stripe Dashboard → Developers → Webhooks)</label><input type="text" value="https://wishwood-engine.sjgant80.workers.dev/webhook/stripe" readonly></div>
       <div class="field"><label>Events to listen for</label><input type="text" value="checkout.session.completed, charge.refunded" readonly></div>
 
       <div class="callout tip"><div class="lbl">◊ what gets logged</div>Every direct booking auto-posts to the accounts tab · revenue + Stripe fee + net · ready for VAT.</div>

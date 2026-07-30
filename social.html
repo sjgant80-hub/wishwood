@@ -601,7 +601,7 @@ function renderInsights() {
         <button data-delete-insight="${i.id}" class="ghost" style="padding:4px 10px;font-size:9px">Delete</button>
         <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em">${new Date(i.created_at).toLocaleDateString()}</span>
       </div>
-      <div id="insight-full-${i.id}" style="display:none;margin-top:8px;padding:8px 10px;background:var(--void2,#14131a);border-radius:5px;font-size:11.5px;color:var(--cream);line-height:1.55"></div>
+      <div id="insight-full-${i.id}" style="display:none;margin-top:8px;padding:8px 10px;background:var(--void2,#14131a);border-radius:5px;font-size:11.5px;color:var(--linen);line-height:1.55"></div>
     </div>
   `).join('');
   el.querySelectorAll('input[data-toggle]').forEach(cb => {

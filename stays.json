@@ -30,7 +30,7 @@
       "kids": true,
       "off_grid": true,
       "wifi": false,
-      "ical_url": "https://wishwood-engine.workers.dev/ical/yurt",
+      "ical_url": "https://wishwood-engine.sjgant80.workers.dev/ical/yurt",
       "book_url": "https://sjgant80-hub.github.io/wishwood/book.html#yurt",
       "tags": ["family", "yurt", "spring-bluebells", "off-grid"]
     },
@@ -49,7 +49,7 @@
       "kids": true,
       "off_grid": true,
       "wifi": true,
-      "ical_url": "https://wishwood-engine.workers.dev/ical/fern",
+      "ical_url": "https://wishwood-engine.sjgant80.workers.dev/ical/fern",
       "book_url": "https://sjgant80-hub.github.io/wishwood/book.html#fern",
       "tags": ["lodge", "families", "wifi", "private-bathroom"]
     },
@@ -68,7 +68,7 @@
       "kids": false,
       "off_grid": true,
       "wifi": false,
-      "ical_url": "https://wishwood-engine.workers.dev/ical/caravan",
+      "ical_url": "https://wishwood-engine.sjgant80.workers.dev/ical/caravan",
       "book_url": "https://sjgant80-hub.github.io/wishwood/book.html#caravan",
       "tags": ["retro", "couples", "romantic"]
     },
@@ -87,7 +87,7 @@
       "kids": true,
       "off_grid": true,
       "wifi": true,
-      "ical_url": "https://wishwood-engine.workers.dev/ical/hobbit",
+      "ical_url": "https://wishwood-engine.sjgant80.workers.dev/ical/hobbit",
       "book_url": "https://sjgant80-hub.github.io/wishwood/book.html#hobbit",
       "tags": ["storybook", "couples", "families", "wifi"]
     }
