@@ -1,0 +1,62 @@
+[
+  {
+    "mutation": ">= → >",
+    "snippet": "const n = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? Math.floor(v) :",
+    "reason": "equivalent: v>=0 vs v>0 differ only at v=0, where Math.floor(0)=0 equals the else value 0"
+  },
+  {
+    "mutation": "> → >=",
+    "snippet": "return score(b) > score(a) ? b : a;",
+    "reason": "heuristic tie-break: when two copies of the SAME booking score equally, keeping either is correct — the merged booking is the same either way"
+  },
+  {
+    "mutation": "> → >=",
+    "snippet": "calendar.sort((x, y) => (x.checkin < y.checkin ? -1 : x.checkin > y.checkin ? 1 : 0));",
+    "reason": "unspecified tie-order: the sort key is check-in date; the order between two bookings with the SAME check-in is not part of the contract"
+  },
+  {
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < calendar.length; i++) {",
+    "reason": "equivalent: one extra loop iteration reads calendar[length]=undefined; overlaps(x,undefined) is false, so no conflict is added"
+  },
+  {
+    "mutation": "< → <=",
+    "snippet": "for (let j = i + 1; j < calendar.length; j++) {",
+    "reason": "equivalent: one extra loop iteration reads calendar[length]=undefined; overlaps(x,undefined) is false, so no conflict is added"
+  },
+  {
+    "mutation": "< → <=",
+    "snippet": "calendar.sort((x, y) => (x.checkin < y.checkin ? -1 : x.checkin > y.checkin ? 1 : 0));",
+    "reason": "unspecified tie-order: the sort key is check-in date; the order between two bookings with the SAME check-in is not part of the contract"
+  },
+  {
+    "mutation": "&& → ||",
+    "snippet": "const r = (raw && typeof raw === 'object') ? raw : {};",
+    "reason": "equivalent: under the flip the value may become null, but every field is read through the null-safe `g` helper and occupancy() is total, so the output is identical"
+  },
+  {
+    "mutation": "&& → ||",
+    "snippet": "const c = (ctx && typeof ctx === 'object') ? ctx : {};",
+    "reason": "equivalent: under the flip the value may become null, but every field is read through the null-safe `g` helper and occupancy() is total, so the output is identical"
+  },
+  {
+    "mutation": "&& → ||",
+    "snippet": "nights: (checkin && checkout) ? nights(checkin, checkout) : 0,",
+    "reason": "equivalent: nights() is total (0 for a missing date), so `checkin && checkout` and `checkin || checkout` both yield 0 whenever either date is absent"
+  },
+  {
+    "mutation": "|| → &&",
+    "snippet": "if (!a.checkin || !a.checkout || !b.checkin || !b.checkout) return false;",
+    "reason": "redundant guard: the final comparison already returns false for any undefined date, so altering this guard cannot change the result"
+  },
+  {
+    "mutation": "|| → &&",
+    "snippet": "if (!a.checkin || !a.checkout || !b.checkin || !b.checkout) return false;",
+    "reason": "redundant guard: the final comparison already returns false for any undefined date, so altering this guard cannot change the result"
+  },
+  {
+    "mutation": "|| → &&",
+    "snippet": "if (!a.checkin || !a.checkout || !b.checkin || !b.checkout) return false;",
+    "reason": "redundant guard: the final comparison already returns false for any undefined date, so altering this guard cannot change the result"
+  }
+]

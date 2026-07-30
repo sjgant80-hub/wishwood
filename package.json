@@ -1,0 +1,12 @@
+{
+  "name": "wishwood-engine",
+  "version": "1.0.0",
+  "description": "Wishwood Engine — sovereign multi-channel hospitality automation, konomified: proof-of-play-gated domain + governed wishwood-sididy agent.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/reservations.test.mjs test/sididy.test.mjs",
+    "gate": "node konomi/run-gate.mjs",
+    "demo": "node demo/sididy-demo.mjs"
+  }
+}

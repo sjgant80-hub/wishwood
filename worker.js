@@ -25,6 +25,12 @@
  * Cron: every 60s pulls Airbnb + Pitchup iCals, every 5min flushes journey queue
  */
 
+// ── estate organs (proof-of-play-gated · konomi/run-gate.mjs) ──────────────────
+// The domain (parseIcal, canonical reservations, cross-channel merge + double-booking
+// detection) and wishwood-sididy (the governed agent) are pure, mutation-tested kernels.
+import { parseIcal, nights as nightsBetween, canonicalReservation, mergeChannels } from './kernel/reservations.mjs';
+import * as sididy from './kernel/sididy.mjs';
+
 const VERSION = '1.0.0';
 const SEAL = '◊·κ=1';
 
@@ -201,28 +207,24 @@ async function exportIcal(env, cabin) {
   return textResp(ical, 200, 'text/calendar; charset=utf-8');
 }
 
-/* ─── iCal import (parse external Airbnb/Booking iCals) ─── */
-function parseIcal(text) {
-  const events = [];
-  const blocks = text.split('BEGIN:VEVENT');
-  for (let i = 1; i < blocks.length; i++) {
-    const b = blocks[i];
-    const get = re => (b.match(re) || [, ''])[1].trim();
-    const startMatch = b.match(/DTSTART(?:;VALUE=DATE)?:(\d{8})/);
-    const endMatch = b.match(/DTEND(?:;VALUE=DATE)?:(\d{8})/);
-    const uidMatch = b.match(/UID:([^\r\n]+)/);
-    const summaryMatch = b.match(/SUMMARY:([^\r\n]+)/);
-    if (!startMatch || !endMatch) continue;
-    const fmt = s => `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}`;
-    events.push({
-      uid: uidMatch ? uidMatch[1].trim() : '',
-      summary: summaryMatch ? summaryMatch[1].trim() : '',
-      checkin: fmt(startMatch[1]),
-      checkout: fmt(endMatch[1]),
-    });
-  }
-  return events;
+/* ─── iCal import — parseIcal is now the gated kernel (kernel/reservations.mjs),
+ *     hardened to be total: a malformed external feed degrades to "no bookings",
+ *     never throws the worker. Imported at the top of this file. ─── */
+
+// Build the unified cross-channel calendar from every stored booking, and surface
+// double-bookings (two channels holding one cabin on overlapping dates). Gated kernel.
+async function unifiedCalendar(env) {
+  const all = await kvList(env, 'booking:');
+  const rez = all.map(b => canonicalReservation(b, { channel: b.channel, cabin: b.cabin }));
+  return mergeChannels(rez);
 }
+
+// wishwood-sididy governor state (killswitch + owner consents), persisted in KV.
+async function getSididy(env) {
+  const raw = await env.WISHWOOD_KV.get('sididy:state', 'json');
+  return raw || sididy.initSididy();
+}
+async function putSididy(env, state) { await env.WISHWOOD_KV.put('sididy:state', JSON.stringify(state)); return state; }
 
 async function importIcal(env, cabin, sourceUrl, channel) {
   try {
@@ -242,7 +244,7 @@ async function importIcal(env, cabin, sourceUrl, channel) {
         guest: ev.summary || 'External booking',
         checkin: ev.checkin,
         checkout: ev.checkout,
-        nights: Math.round((new Date(ev.checkout) - new Date(ev.checkin)) / 86400000),
+        nights: nightsBetween(ev.checkin, ev.checkout),
         revenue: 0,
         status: 'confirmed',
         source: 'ical-import',
@@ -252,7 +254,12 @@ async function importIcal(env, cabin, sourceUrl, channel) {
       await enqueueTurnaround(env, b); // OTA booking → same staff alerts as a direct booking
       imported++;
     }
-    if (imported) await logEvent(env, 'booking', `Synced ${imported} new booking${imported > 1 ? 's' : ''} · ${channel} · ${(CABINS[cabin] && CABINS[cabin].name) || cabin}`, { source: 'ical', channel, cabin, imported });
+    if (imported) {
+      await logEvent(env, 'booking', `Synced ${imported} new booking${imported > 1 ? 's' : ''} · ${channel} · ${(CABINS[cabin] && CABINS[cabin].name) || cabin}`, { source: 'ical', channel, cabin, imported });
+      // LIVE double-booking alarm: a new booking that clashes across channels is caught here.
+      const here = (await unifiedCalendar(env)).conflicts.filter(c => c.cabin === cabin);
+      if (here.length) await logEvent(env, 'conflict', `⚠ DOUBLE BOOKING · ${(CABINS[cabin] && CABINS[cabin].name) || cabin} · ${here.length} clash${here.length > 1 ? 'es' : ''} across channels`, { cabin, conflicts: here.length });
+    }
     return { ok: true, imported, total: events.length };
   } catch (err) {
     return { error: err.message };
@@ -392,8 +399,17 @@ async function ingestMessage(env, { channel, from, text, to, name }) {
   try { const d = await draftReply(env, { messageText: msg.text, fromName: msg.fromName, channel }); if (d && d.draft) msg.draft = d.draft; } catch (e) { /* draft is best-effort */ }
   await kvPut(env, `message:${id}`, msg);
   await logEvent(env, 'message', `Message in · ${channel} · ${msg.fromName}${msg.draft ? ' · reply drafted, awaiting approval' : ''}`, { channel, drafted: !!msg.draft });
+  // The autopilot auto-send is a GOVERNED agent action (wishwood-sididy). It only
+  // fires while Chrissy's agent is ARMED; HALT it from the hub and every auto-reply is
+  // held as a draft for her review instead of going out in her voice. Her kill-switch.
   if (env.AUTO_SEND === '1' && msg.draft) {
-    try { await sendReply(env, { channel, to: from, text: msg.draft }); msg.status = 'auto-sent'; await kvPut(env, `message:${id}`, msg); } catch (e) {}
+    const armed = (await getSididy(env)).killswitch.state === 'ARMED';
+    if (armed) {
+      try { await sendReply(env, { channel, to: from, text: msg.draft }); msg.status = 'auto-sent'; await kvPut(env, `message:${id}`, msg); } catch (e) {}
+    } else {
+      msg.status = 'held'; await kvPut(env, `message:${id}`, msg);
+      await logEvent(env, 'sididy', `Auto-reply HELD (agent halted) · ${channel} · ${msg.fromName}`, { channel });
+    }
   }
   return msg;
 }
@@ -790,6 +806,26 @@ async function handle(req, env) {
   if (method === 'GET' && path === '/bookings') {
     const items = await kvList(env, 'booking:');
     return jsonResp({ count: items.length, bookings: items });
+  }
+  // Unified cross-channel calendar + live double-booking alarm (gated kernel).
+  if (method === 'GET' && path === '/calendar') {
+    const { calendar, conflicts } = await unifiedCalendar(env);
+    return jsonResp({ count: calendar.length, conflicts, calendar });
+  }
+  // wishwood-sididy control plane — Chrissy's kill-switch over the autonomous agent.
+  if (method === 'GET' && path === '/sididy') {
+    const s = await getSididy(env);
+    return jsonResp({ killswitch: s.killswitch });
+  }
+  if (method === 'POST' && path === '/sididy/arm') {
+    const s = await putSididy(env, sididy.arm(await getSididy(env)));
+    await logEvent(env, 'sididy', 'Agent ARMED — autopilot may auto-reply', {});
+    return jsonResp({ killswitch: s.killswitch });
+  }
+  if (method === 'POST' && path === '/sididy/halt') {
+    const s = await putSididy(env, sididy.halt(await getSididy(env)));
+    await logEvent(env, 'sididy', 'Agent HALTED — auto-replies held for review', {});
+    return jsonResp({ killswitch: s.killswitch });
   }
   if (method === 'GET' && path === '/messages') {
     const items = await kvList(env, 'message:');
