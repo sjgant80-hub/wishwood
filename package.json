@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "test": "node --test test/reservations.test.mjs test/sididy.test.mjs",
+    "test": "node --test test/reservations.test.mjs test/sididy.test.mjs test/wishwood-node.test.mjs test/foundation.test.mjs",
     "gate": "node konomi/run-gate.mjs",
     "demo": "node demo/sididy-demo.mjs"
   }

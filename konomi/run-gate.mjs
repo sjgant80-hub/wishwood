@@ -4,9 +4,10 @@
 import { runMutations, fuzz } from './witness.mjs';
 import { parseIcal, canonicalReservation, mergeChannels } from '../kernel/reservations.mjs';
 import { verdict, classifyBookingAction } from '../kernel/sididy.mjs';
+import { stayOf, stayChecks, auditStay, guardOf, guardChecks, calendarOf, occupancyDigest } from '../node/wishwood-node.mjs';
 
-const TEST = ['node', '--test', 'test/reservations.test.mjs', 'test/sididy.test.mjs'];
-const FILES = ['kernel/reservations.mjs', 'kernel/sididy.mjs'];
+const TEST = ['node', '--test', 'test/reservations.test.mjs', 'test/sididy.test.mjs', 'test/wishwood-node.test.mjs'];
+const FILES = ['kernel/reservations.mjs', 'kernel/sididy.mjs', 'node/wishwood-node.mjs'];
 
 let clean = true;
 console.log('── mutation gate ─────────────────────────────────────────');
@@ -26,6 +27,13 @@ const targets = {
   'mergeChannels(garbage)': (x) => mergeChannels(x),
   'verdict(garbage)': (x) => verdict(x, x, 0),
   'classifyBookingAction(garbage)': (x) => classifyBookingAction(x),
+  'stayOf(garbage)': (x) => stayOf(x, x),
+  'stayChecks(garbage)': (x) => stayChecks(x),
+  'auditStay(garbage)': (x) => auditStay(x, x),
+  'guardOf(garbage)': (x) => guardOf(x),
+  'guardChecks(garbage)': (x) => guardChecks(x),
+  'calendarOf(garbage)': (x) => calendarOf(x),
+  'occupancyDigest(garbage)': (x) => occupancyDigest(x),
 };
 for (const [name, fn] of Object.entries(targets)) {
   const r = await fuzz(fn);
