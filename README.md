@@ -107,4 +107,4 @@ MIT · use it · fork it · ship your own.
 Built by [Simon Gant](https://www.ai-nativesolutions.com) · AI Native Solutions · Kent.
 Estate-native build · part of the [fall-kit](https://github.com/sjgant80-hub/fall-kit) sovereign-seed ecosystem.
 
-`◊ · κ = 1`
+``

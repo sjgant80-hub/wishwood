@@ -61,7 +61,7 @@ Wishwood lists on: Airbnb, Facebook (wishwood.org), Instagram (@wishwoodglamping
 
 Wishwood publishes its own machine-readable data under MIT/CC0. No platform owns this listing. The host's domain is the source of truth.
 
-`◊ · κ = 1`
+``
 
 ## Lineage & fork topology
 
