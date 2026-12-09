@@ -1,2 +1,3 @@
 # the estate's shared foundation is vendored byte for byte and pinned by SHA-256: never let a checkout rewrite its line ends
 vendor/fall-kit-core/** -text
+vendor/light/** -text
